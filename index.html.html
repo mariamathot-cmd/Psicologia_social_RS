@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Representaciones Sociales · Núcleo Figurativo</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:radial-gradient(1200px 700px at 70% -10%, #101a30 0%, #070c16 60%);
+    color:#e6edf7;overflow:hidden;-webkit-font-smoothing:antialiased;
+  }
+  #app{display:grid;grid-template-columns:380px 1fr;height:100vh}
+  #panel{overflow-y:auto;border-right:1px solid #1b2740;padding:16px 14px 30px;background:linear-gradient(180deg,#0d1524,#0a111e)}
+  #panel::-webkit-scrollbar{width:8px}
+  #panel::-webkit-scrollbar-thumb{background:#1e2b45;border-radius:4px}
+  #panel h1{font-size:16px;margin:0 0 2px;font-weight:700;letter-spacing:-.01em}
+  #panel .sub{font-size:11.5px;color:#6b82a5;margin:0 0 16px}
+  .card{background:#0f1729;border:1px solid #1b2740;border-radius:14px;padding:13px;margin-bottom:11px}
+  .card h2{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7f96b8;margin:0 0 10px;font-weight:700}
+  label.lbl{display:flex;justify-content:space-between;font-size:11.5px;color:#8ea2c0;margin:10px 0 2px}
+  label.lbl b{color:#4cc9f0;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:#1b2740;outline:none;margin:6px 0 2px;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#4cc9f0;cursor:pointer;box-shadow:0 0 0 4px rgba(76,201,240,.15)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:#4cc9f0;cursor:pointer}
+  .stat{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed #182339}
+  .stat:last-child{border-bottom:none}
+  .stat b{font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px currentColor}
+  .bar{position:relative;height:9px;border-radius:5px;background:linear-gradient(90deg,#ef4444 0%,#94a3b8 50%,#22c55e 100%);margin-top:9px}
+  .marker{position:absolute;top:-4px;left:50%;width:4px;height:17px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 9px rgba(255,255,255,.85);transition:left .3s ease}
+  .btn{width:100%;background:#16223a;color:#cfe0f5;border:1px solid #24334f;border-radius:9px;padding:9px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;margin-top:8px;transition:.15s}
+  .btn:hover{background:#1c2b47;border-color:#31456a}
+  .btn.primary{background:linear-gradient(135deg,#4cc9f0,#3b82f6);color:#04101f;border:none;font-weight:700}
+  .btn.primary:hover{filter:brightness(1.1)}
+  main{display:flex;flex-direction:column;min-width:0;padding:14px 18px 14px;gap:10px}
+  #howto{background:rgba(76,201,240,.07);border:1px solid rgba(76,201,240,.25);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.5;color:#b8c9e0}
+  #howto b{color:#7dd8f5}
+  #graphWrap{flex:1;min-height:0;position:relative;background:radial-gradient(700px 500px at 50% 50%, rgba(76,201,240,.06), transparent 70%);border-radius:16px;border:1px solid #16213a;overflow:hidden}
+  #graph{width:100%;height:100%;display:block}
+  #legend{position:absolute;left:10px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#8ea2c0;background:rgba(10,17,30,.72);border:1px solid #1b2740;border-radius:10px;padding:7px 12px}
+  #legend div{display:flex;align-items:center;gap:6px}
+  #interp{background:#0f1729;border:1px solid #1b2740;border-radius:14px;padding:12px 16px;font-size:13px;line-height:1.55;color:#b8c9e0;min-height:60px}
+  #interp b{color:#e6edf7}
+  #interp .ev{display:inline-block;background:rgba(76,201,240,.12);border:1px solid rgba(76,201,240,.35);color:#9fe0f7;padding:1px 9px;border-radius:99px;font-size:11px;margin-right:6px;vertical-align:middle}
+  details.help{background:#0f1729;border:1px solid #1b2740;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:#b8c9e0}
+  details.help summary{cursor:pointer;color:#7dd8f5;font-weight:700;font-size:12px;letter-spacing:.02em;list-style:none;display:flex;align-items:center;gap:8px}
+  details.help summary::-webkit-details-marker{display:none}
+  details.help summary::before{content:"▶";font-size:9px;transition:transform .2s;color:#4cc9f0}
+  details.help[open] summary::before{transform:rotate(90deg)}
+  details.help h3{font-size:11.5px;color:#7f96b8;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.1em}
+  details.help p{margin:0 0 8px}
+  details.help .var{background:#0b1424;border:1px solid #182339;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12px}
+  details.help .var b{color:#4cc9f0}
+  details.help .up{color:#22c55e;font-weight:600}
+  details.help .down{color:#ef4444;font-weight:600}
+  @media (max-width:1080px){#app{grid-template-columns:330px 1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <h1>Representaciones Sociales</h1>
+    <p class="sub">Núcleo figurativo · 100 personas · Moscovici / Abric</p>
+
+    <details class="help" open>
+      <summary>¿Cómo se lee esta simulación?</summary>
+      <h3>Qué estás viendo</h3>
+      <p>Cada punto es <b>una persona</b> del grupo (100 en total). El color indica su posición frente a la representación social que circula. El <b>halo rosado</b> que envuelve a algunos puntos marca el <b>núcleo figurativo</b>: las personas más adheridas y consistentes, que organizan el sentido de la representación (Abric).</p>
+      <p>La nube se <b>reorganiza en tiempo real</b> cuando movés los controles: los más adheridos se acercan al centro, los ignorantes se van a la periferia. Eso no es azar: es la estructura de la representación haciéndose visible.</p>
+
+      <h3>Qué significa cada color</h3>
+      <p><span class="dot" style="background:#64748b"></span><b>Ignorante</b> — no tuvo contacto con la representación.<br>
+         <span class="dot" style="background:#f59e0b"></span><b>Expuesto</b> — la recibió pero todavía no tomó posición.<br>
+         <span class="dot" style="background:#ef4444"></span><b>Creyente</b> — adhiere y la transmite.<br>
+         <span class="dot" style="background:#3b82f6"></span><b>Rechazador</b> — la escuchó y la rechaza activamente.</p>
+
+      <h3>Las 5 variables</h3>
+      <div class="var"><b>C · Fuerza del núcleo central</b><br>
+        Cuán consistente es el núcleo que da sentido a la representación.<br>
+        <span class="up">↑ Sube:</span> el halo crece, más gente adhiere, la nube se concentra.<br>
+        <span class="down">↓ Baja:</span> el halo se achica o desaparece, la nube se dispersa.</div>
+
+      <div class="var"><b>D · Densidad de la red</b><br>
+        Cuántos vínculos hay entre las personas (cuánto circula la información).<br>
+        <span class="up">↑ Sube:</span> más conexiones, la representación se expande más rápido.<br>
+        <span class="down">↓ Baja:</span> grupo aislado, la representación no circula y se debilita.</div>
+
+      <div class="var"><b>I · Información circulante</b><br>
+        Cantidad y riqueza de información disponible sobre el objeto.<br>
+        <span class="up">↑ Sube:</span> más personas pasan a expuestas o creyentes.<br>
+        <span class="down">↓ Baja:</span> predomina la ignorancia; sin información no hay representación.</div>
+
+      <div class="var"><b>P · Presión a la inferencia</b><br>
+        Cuánto el grupo exige tomar posición sobre el tema (Moscovici).<br>
+        <span class="up">↑ Sube:</span> más gente se define: suben creyentes y rechazadores.<br>
+        <span class="down">↓ Baja:</span> la indiferencia crece; muchos quedan expuestos sin definirse.</div>
+
+      <div class="var"><b>R · Resistencia periférica</b><br>
+        Cuánto el sistema periférico rechaza la representación dominante.<br>
+        <span class="up">↑ Sube:</span> aparecen más rechazadores; el núcleo se defiende.<br>
+        <span class="down">↓ Baja:</span> la periferia cede y el núcleo se consolida.</div>
+
+      <h3>Cómo usarlo en clase</h3>
+      <p>Mové <b>una sola variable a la vez</b> y mirá cómo cambia la nube, el tamaño del halo y los indicadores. Cada movimiento es una pregunta teórica: ¿qué pasó con el núcleo? ¿se consolidó o se dispersó? ¿por qué?</p>
+    </details>
+
+    <section class="card">
+      <h2>Variables teóricas</h2>
+      <label class="lbl">C · Fuerza del núcleo central <b id="vC">70</b></label>
+      <input type="range" id="pC" min="0" max="100" value="70">
+      <label class="lbl">D · Densidad de la red <b id="vD">60</b></label>
+      <input type="range" id="pD" min="0" max="100" value="60">
+      <label class="lbl">I · Información circulante <b id="vI">65</b></label>
+      <input type="range" id="pI" min="0" max="100" value="65">
+      <label class="lbl">P · Presión a la inferencia <b id="vP">50</b></label>
+      <input type="range" id="pP" min="0" max="100" value="50">
+      <label class="lbl">R · Resistencia periférica <b id="vR">30</b></label>
+      <input type="range" id="pR" min="0" max="100" value="30">
+    </section>
+
+    <section class="card">
+      <h2>Indicadores</h2>
+      <div class="stat"><span><span class="dot" style="background:#64748b;color:#64748b"></span>Ignorantes</span><b id="s0">0</b></div>
+      <div class="stat"><span><span class="dot" style="background:#f59e0b;color:#f59e0b"></span>Expuestos</span><b id="s1">0</b></div>
+      <div class="stat"><span><span class="dot" style="background:#ef4444;color:#ef4444"></span>Creyentes</span><b id="s2">0</b></div>
+      <div class="stat"><span><span class="dot" style="background:#3b82f6;color:#3b82f6"></span>Rechazadores</span><b id="s3">0</b></div>
+      <div class="stat"><span>Núcleo figurativo</span><b id="nucN">0</b></div>
+      <div class="stat"><span>Propagación</span><b id="spread">0%</b></div>
+      <div class="stat"><span>Actitud global</span><b id="attTxt">—</b></div>
+      <div class="bar"><div class="marker" id="attMark"></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Acciones</h2>
+      <button class="btn primary" id="btnNew">Nueva nube</button>
+      <button class="btn" id="btnReset">Valores por defecto</button>
+    </section>
+  </aside>
+
+  <main>
+    <div id="howto">
+      <b>Cómo leer la nube:</b> cada punto es una persona. El color indica su posición frente a la representación. El <b>halo rosado</b> es el núcleo figurativo (los más adheridos y consistentes). Mové los sliders y mirá cómo la nube se reorganiza en tiempo real.
+    </div>
+
+    <div id="graphWrap">
+      <svg id="graph" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fecaca" stop-opacity="0.35"/>
+            <stop offset="60%" stop-color="#ef4444" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g id="gHalo"></g>
+        <g id="gEdges"></g>
+        <g id="gNodes"></g>
+      </svg>
+      <div id="legend">
+        <div><span class="dot" style="background:#64748b"></span>Ignorante</div>
+        <div><span class="dot" style="background:#f59e0b"></span>Expuesto</div>
+        <div><span class="dot" style="background:#ef4444"></span>Creyente</div>
+        <div><span class="dot" style="background:#3b82f6"></span>Rechazador</div>
+        <div><span class="dot" style="background:#fecaca"></span>Núcleo figurativo</div>
+      </div>
+    </div>
+
+    <div id="interp"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const N=100, CX=450, CY=310, RMAX=250;
+const COLORS=["#64748b","#f59e0b","#ef4444","#3b82f6"];
+
+const params={C:70,D:60,I:65,P:50,R:30};
+let people=[];
+const gHalo=document.getElementById('gHalo');
+const gEdges=document.getElementById('gEdges');
+const gNodes=document.getElementById('gNodes');
+const interpEl=document.getElementById('interp');
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function rand(a,b){return a+Math.random()*(b-a);}
+
+function initPeople(){
+  people=[];
+  for(let i=0;i<N;i++){
+    const ang=Math.random()*Math.PI*2;
+    const rad=Math.sqrt(Math.random())*RMAX;
+    people.push({id:i,ang,radBase:rad,eps:rand(-0.05,0.05),
+      x:CX,y:CY,targetX:CX,targetY:CY,A:0,prevA:0,state:0,el:null,circ:null,isNuc:false});
+  }
+}
+
+function computeAdhesion(p){
+  const C=params.C/100, D=params.D/100, I=params.I/100;
+  const P=params.P/100, R=params.R/100;
+  const circ = 1 - Math.exp(-(D*I)*4);
+  const pres = 1 + P*0.5;
+  const res  = 1 - R*0.5;
+  return clamp(C*circ*pres*res + p.eps, 0, 1);
+}
+
+function stateOf(p){
+  const A=p.A, R=params.R/100;
+  if(R>0.55 && A<0.40 && Math.random()<0.7) return 3;
+  if(A<0.25) return 0;
+  if(A<0.50) return 1;
+  return 2;
+}
+
+function computeNucleus(){
+  const vals=people.map(p=>p.A);
+  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/vals.length);
+  const thr=mean+0.5*sd;
+  const set=new Set();
+  people.forEach(p=>{ if(p.A>=thr) set.add(p.id); });
+  return set;
+}
+
+function recompute(){
+  for(const p of people){
+    p.prevA=p.A;
+    p.A=computeAdhesion(p);
+    p.state=stateOf(p);
+  }
+  const nucleus=computeNucleus();
+
+  for(const p of people){
+    const r = (1 - p.A) * RMAX * 0.95 + 30;
+    p.targetX = CX + Math.cos(p.ang) * r;
+    p.targetY = CY + Math.sin(p.ang) * r * 0.92;
+  }
+
+  gHalo.innerHTML="";
+  const nucList = people.filter(p=>nucleus.has(p.id));
+  if(nucList.length){
+    let sx=0, sy=0;
+    nucList.forEach(p=>{sx+=p.targetX; sy+=p.targetY;});
+    const cx=sx/nucList.length, cy=sy/nucList.length;
+    let maxD=0;
+    nucList.forEach(p=>{const d=Math.hypot(p.targetX-cx,p.targetY-cy); if(d>maxD)maxD=d;});
+    const haloR = maxD + 55 + nucList.length*0.6;
+    const halo=document.createElementNS(NS,"circle");
+    halo.setAttribute("cx",cx); halo.setAttribute("cy",cy);
+    halo.setAttribute("r",haloR);
+    halo.setAttribute("fill","url(#haloGrad)");
+    halo.setAttribute("stroke","#fecaca");
+    halo.setAttribute("stroke-opacity","0.45");
+    halo.setAttribute("stroke-width","1.5");
+    halo.setAttribute("stroke-dasharray","4 6");
+    gHalo.appendChild(halo);
+  }
+
+  gEdges.innerHTML="";
+  const drawn=new Set();
+  for(let i=0;i<people.length;i++){
+    for(let j=i+1;j<people.length;j++){
+      const d=Math.abs(people[i].A-people[j].A);
+      if(d<0.10 && Math.random()<0.28){
+        const key=i+"-"+j;
+        if(drawn.has(key))continue;
+        drawn.add(key);
+        const l=document.createElementNS(NS,"line");
+        l.setAttribute("x1",people[i].targetX);
+        l.setAttribute("y1",people[i].targetY);
+        l.setAttribute("x2",people[j].targetX);
+        l.setAttribute("y2",people[j].targetY);
+        l.setAttribute("stroke","#2a4a72");
+        l.setAttribute("stroke-width","0.7");
+        l.setAttribute("stroke-opacity","0.35");
+        gEdges.appendChild(l);
+      }
+    }
+  }
+
+  gNodes.innerHTML="";
+  for(const p of people){
+    const g=document.createElementNS(NS,"g");
+    const c=document.createElementNS(NS,"circle");
+    const isNuc=nucleus.has(p.id);
+    const r=5 + p.A*8 + (isNuc?2:0);
+    c.setAttribute("cx",p.x); c.setAttribute("cy",p.y);
+    c.setAttribute("r",r);
+    c.setAttribute("fill",COLORS[p.state]);
+    c.setAttribute("stroke", isNuc ? "#fecaca" : "#0b1526");
+    c.setAttribute("stroke-width", isNuc ? 1.8 : 1);
+    c.setAttribute("opacity", p.state===0 ? 0.55 : 1);
+    g.appendChild(c);
+    gNodes.appendChild(g);
+    p.el=g; p.circ=c; p.isNuc=isNuc;
+  }
+
+  updateStats(nucleus);
+  renderInterp(nucleus);
+}
+
+function animate(){
+  for(const p of people){
+    const dx=p.targetX-p.x, dy=p.targetY-p.y;
+    if(Math.abs(dx)>0.3||Math.abs(dy)>0.3){
+      p.x+=dx*0.10; p.y+=dy*0.10;
+    } else { p.x=p.targetX; p.y=p.targetY; }
+    if(p.circ){
+      p.circ.setAttribute("cx",p.x.toFixed(1));
+      p.circ.setAttribute("cy",p.y.toFixed(1));
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function updateStats(nucleus){
+  const c=[0,0,0,0];
+  people.forEach(p=>c[p.state]++);
+  for(let i=0;i<4;i++)document.getElementById("s"+i).textContent=c[i];
+  document.getElementById("nucN").textContent=nucleus.size;
+  document.getElementById("spread").textContent=((c[1]+c[2]+c[3])/N*100).toFixed(0)+"%";
+  const att=(c[2]-c[3])/Math.max(1,c[2]+c[3]);
+  document.getElementById("attMark").style.left=(((att+1)/2)*100)+"%";
+  const t=document.getElementById("attTxt");
+  if(att>0.3)t.textContent="Favorable";
+  else if(att<-0.3)t.textContent="Resistente";
+  else t.textContent="Ambivalente";
+}
+
+function renderInterp(nucleus){
+  const c=[0,0,0,0];
+  people.forEach(p=>c[p.state]++);
+  let txt="";
+  if(nucleus.size===0){
+    txt=`<span class="ev">Sin núcleo</span> No se constituyó un núcleo figurativo: sin elementos que organicen el sentido, la representación se dispersa.`;
+  } else if(nucleus.size<=3){
+    txt=`<span class="ev">Núcleo incipiente</span> El núcleo figurativo es muy pequeño (${nucleus.size} personas): la representación es frágil y puede reorganizarse ante cualquier cambio.`;
+  } else if(c[3]>c[2]){
+    txt=`<span class="ev">Resistencia</span> La periferia resiste: los rechazadores superan a los creyentes. El núcleo figurativo (${nucleus.size} personas) se defiende pero no logra imponer la representación.`;
+  } else if(nucleus.size>15){
+    txt=`<span class="ev">Núcleo consolidado</span> Un halo amplio (${nucleus.size} personas) envuelve el centro: la representación está fuertemente estructurada y orienta la acción del grupo.`;
+  } else {
+    txt=`<span class="ev">Estructuración</span> El núcleo figurativo agrupa ${nucleus.size} personas y organiza el campo: la representación se está estabilizando.`;
+  }
+  interpEl.innerHTML=txt;
+}
+
+function bind(id,valId,key){
+  const el=document.getElementById(id);
+  const v=document.getElementById(valId);
+  el.addEventListener("input",()=>{
+    params[key]=+el.value;
+    v.textContent=el.value;
+    recompute();
+  });
+  v.textContent=el.value;
+}
+bind("pC","vC","C");
+bind("pD","vD","D");
+bind("pI","vI","I");
+bind("pP","vP","P");
+bind("pR","vR","R");
+
+document.getElementById("btnNew").addEventListener("click",()=>{
+  initPeople();
+  people.forEach(p=>{p.x=CX; p.y=CY;});
+  recompute();
+});
+
+document.getElementById("btnReset").addEventListener("click",()=>{
+  const def={C:70,D:60,I:65,P:50,R:30};
+  for(const k in def){
+    params[k]=def[k];
+    document.getElementById("p"+k).value=def[k];
+    document.getElementById("v"+k).textContent=def[k];
+  }
+  recompute();
+});
+
+initPeople();
+recompute();
+animate();
+
+})();
+</script>
+</body>
+</html>
